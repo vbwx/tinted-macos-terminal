@@ -1,0 +1,14 @@
+base16:
+  filename: profiles/{{scheme-system}}-{{scheme-slug}}.py
+  supported-systems: [base16]
+
+base24:
+  filename: profiles/{{scheme-system}}-{{scheme-slug}}.py
+  supported-systems: [base24]
+
+tinted8:
+  filename: profiles/{{scheme-system}}-{{scheme-slug}}.py
+  supported-systems: [tinted8]
+  supports:
+    tinted8-builder: ~0.2.0
+    tinted8-styling: ~0.2.0

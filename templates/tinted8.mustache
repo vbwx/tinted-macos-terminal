@@ -1,0 +1,72 @@
+#!/usr/bin/python3
+# {{scheme.name}} for macOS Terminal
+# License: MIT
+# Scheme author: {{scheme.author}}
+# Scheme system: {{scheme.system}}
+# Template author: vbwx (https://github.com/vbwx)
+
+import plistlib, sys, os
+
+def color_plist(color):
+    plist = {
+        "$archiver": "NSKeyedArchiver",
+        "$objects": [
+            "$null",
+            {
+                "$class": plistlib.UID(2),
+                "NSColorSpace": 2,
+                "NSRGB": color.encode("ascii") + b"\0"
+            },
+            {
+                "$classes": ["NSColor", "NSObject"],
+                "$classname": "NSColor"
+            }
+        ],
+        "$top": {
+            "root": plistlib.UID(1),
+        },
+        "$version": 100000
+    }
+    return plistlib.dumps(plist, fmt=plistlib.FMT_BINARY)
+
+path = os.path.dirname(os.path.abspath(__file__))
+template_path = os.path.normpath(path + "/../templates")
+profile_path = os.path.normpath(path + ("/../custom_profiles" if len(sys.argv) > 1 else "") + "/{{scheme.system}}")
+os.makedirs(profile_path, exist_ok=True)
+
+colors = {
+    "ANSIBlackColor": "{{palette.black.normal.dec.r}} {{palette.black.normal.dec.g}} {{palette.black.normal.dec.b}}",
+    "ANSIRedColor": "{{palette.red.normal.dec.r}} {{palette.red.normal.dec.g}} {{palette.red.normal.dec.b}}",
+    "ANSIGreenColor": "{{palette.green.normal.dec.r}} {{palette.green.normal.dec.g}} {{palette.green.normal.dec.b}}",
+    "ANSIYellowColor": "{{palette.yellow.normal.dec.r}} {{palette.yellow.normal.dec.g}} {{palette.yellow.normal.dec.b}}",
+    "ANSIBlueColor": "{{palette.blue.normal.dec.r}} {{palette.blue.normal.dec.g}} {{palette.blue.normal.dec.b}}",
+    "ANSIMagentaColor": "{{palette.magenta.normal.dec.r}} {{palette.magenta.normal.dec.g}} {{palette.magenta.normal.dec.b}}",
+    "ANSICyanColor": "{{palette.cyan.normal.dec.r}} {{palette.cyan.normal.dec.g}} {{palette.cyan.normal.dec.b}}",
+    "ANSIWhiteColor": "{{palette.white.normal.dec.r}} {{palette.white.normal.dec.g}} {{palette.white.normal.dec.b}}",
+    "ANSIBrightBlackColor": "{{palette.black.bright.dec.r}} {{palette.black.bright.dec.g}} {{palette.black.bright.dec.b}}",
+    "ANSIBrightRedColor": "{{palette.red.bright.dec.r}} {{palette.red.bright.dec.g}} {{palette.red.bright.dec.b}}",
+    "ANSIBrightGreenColor": "{{palette.green.bright.dec.r}} {{palette.green.bright.dec.g}} {{palette.green.bright.dec.b}}",
+    "ANSIBrightYellowColor": "{{palette.yellow.bright.dec.r}} {{palette.yellow.bright.dec.g}} {{palette.yellow.bright.dec.b}}",
+    "ANSIBrightBlueColor": "{{palette.blue.bright.dec.r}} {{palette.blue.bright.dec.g}} {{palette.blue.bright.dec.b}}",
+    "ANSIBrightMagentaColor": "{{palette.magenta.bright.dec.r}} {{palette.magenta.bright.dec.g}} {{palette.magenta.bright.dec.b}}",
+    "ANSIBrightCyanColor": "{{palette.cyan.bright.dec.r}} {{palette.cyan.bright.dec.g}} {{palette.cyan.bright.dec.b}}",
+    "ANSIBrightWhiteColor": "{{palette.white.bright.dec.r}} {{palette.white.bright.dec.g}} {{palette.white.bright.dec.b}}",
+    "BackgroundColor": "{{ui.global.normal.background.dec.r}} {{ui.global.normal.background.dec.g}} {{ui.global.normal.background.dec.b}}",
+    "TextColor": "{{ui.global.normal.foreground.dec.r}} {{ui.global.normal.foreground.dec.g}} {{ui.global.normal.foreground.dec.b}}",
+    "TextBoldColor": "{{ui.global.normal.foreground.dec.r}} {{ui.global.normal.foreground.dec.g}} {{ui.global.normal.foreground.dec.b}}",
+    "CursorColor": "{{ui.cursor.normal.foreground.dec.r}} {{ui.cursor.normal.foreground.dec.g}} {{ui.cursor.normal.foreground.dec.b}}",
+    "SelectionColor": "{{ui.selection.background.dec.r}} {{ui.selection.background.dec.g}} {{ui.selection.background.dec.b}}"
+}
+
+path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(template_path, "Basic.terminal")
+with open(path, "rb") as f:
+    profile = plistlib.load(f)
+
+profile["name"] = "{{scheme.name}}"
+for key in colors:
+    profile[key] = color_plist(colors[key])
+
+with open(os.path.join(profile_path, "{{scheme.name}}.terminal"), "wb") as f:
+    plistlib.dump(profile, f, fmt=plistlib.FMT_XML)
+
+# vim:ft=python
