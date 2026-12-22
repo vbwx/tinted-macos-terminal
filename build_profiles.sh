@@ -9,7 +9,7 @@ if [[ -n $1 ]]; then
         exit 1
     fi
 else
-    tinted-builder-rust build .
+    tinty build .
 fi
 
 for p in profiles/*.py; do
